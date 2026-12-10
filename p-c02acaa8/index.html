@@ -21435,28 +21435,29 @@ const emailOk=v=&gt;/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 function qvGoSets(){setsToggle.click();}
 function qvGoAddSet(){quickAddSet.click();}
 function seg(options,current,onPick,label){const g=el(&#x27;div&#x27;,&#x27;qv-seg&#x27;);g.setAttribute(&#x27;role&#x27;,&#x27;group&#x27;);if(label)g.setAttribute(&#x27;aria-label&#x27;,label);for(const [value,text] of options){const b=el(&#x27;button&#x27;,&#x27;qv-seg-option&#x27;,text);b.type=&#x27;button&#x27;;b.setAttribute(&#x27;aria-pressed&#x27;,String(value===current));b.addEventListener(&#x27;click&#x27;,()=&gt;{g.querySelectorAll(&#x27;.qv-seg-option&#x27;).forEach(x=&gt;x.setAttribute(&#x27;aria-pressed&#x27;,String(x===b)));onPick(value);});g.append(b);}return g;}
-function field(labelText,type,hint){const w=el(&#x27;label&#x27;,&#x27;qv-field&#x27;);w.append(el(&#x27;span&#x27;,&#x27;qv-field-label&#x27;,labelText));const i=el(&#x27;input&#x27;,&#x27;qv-field-input&#x27;);i.type=type;i.autocomplete=type===&#x27;password&#x27;?&#x27;current-password&#x27;:&#x27;email&#x27;;w.append(i);if(hint)w.append(el(&#x27;span&#x27;,&#x27;qv-field-hint&#x27;,hint));const err=el(&#x27;span&#x27;,&#x27;qv-field-error&#x27;);err.hidden=true;err.setAttribute(&#x27;role&#x27;,&#x27;alert&#x27;);w.append(err);return {w,i,err};}
+function field(labelText,type,hint){const w=el(&#x27;label&#x27;,&#x27;qv-field&#x27;);w.append(el(&#x27;span&#x27;,&#x27;qv-field-label&#x27;,labelText));const i=el(&#x27;input&#x27;,&#x27;qv-field-input&#x27;);i.type=type;if(type===&#x27;email&#x27;)i.placeholder=&#x27;name@example.com&#x27;;i.autocomplete=type===&#x27;password&#x27;?&#x27;current-password&#x27;:&#x27;email&#x27;;w.append(i);if(hint)w.append(el(&#x27;span&#x27;,&#x27;qv-field-hint&#x27;,hint));const err=el(&#x27;span&#x27;,&#x27;qv-field-error&#x27;);err.hidden=true;err.setAttribute(&#x27;role&#x27;,&#x27;alert&#x27;);w.append(err);return {w,i,err};}
 function fieldError(f,text){f.err.textContent=text;f.err.hidden=false;f.i.setAttribute(&#x27;aria-invalid&#x27;,&#x27;true&#x27;);}
 function fieldClear(f){f.err.hidden=true;f.i.removeAttribute(&#x27;aria-invalid&#x27;);}
 function status(host,text){host.querySelector(&#x27;:scope &gt; .qv-page-status&#x27;)?.remove();const s=el(&#x27;p&#x27;,&#x27;qv-page-status&#x27;,text);s.setAttribute(&#x27;role&#x27;,&#x27;status&#x27;);host.append(s);localizeUi(host);}
 function qvOpenPage(kind){
- if(!QV_PAGE_TITLES[kind])return;
+ if(kind===&#x27;from-extension&#x27;){qvOpenFromExtension();return;}if(!QV_PAGE_TITLES[kind])return;
  const panelKind=kind===&#x27;signup&#x27;||kind===&#x27;reset&#x27;?&#x27;auth&#x27;:kind;
  showPanel(panelKind);
  try{figmaToolbar.hidden=true;q(&#x27;.et-progress-row&#x27;).hidden=true;setDetail.hidden=true;importPanel.hidden=true;detailBack.hidden=true;titleFavorite.hidden=true;renameSetButton.hidden=true;q(&#x27;h2&#x27;).classList.remove(&#x27;et-catalog-heading-icon&#x27;,&#x27;et-favorites-heading-icon&#x27;);sidebar.querySelectorAll(&#x27;.et-nav-sets,.et-nav-favorites&#x27;).forEach(b=&gt;b.classList.remove(&#x27;is-active&#x27;));}catch{}
+ if(kind===&#x27;trainings&#x27;)requestAnimationFrame(()=&gt;{sidebar.querySelectorAll(&#x27;.et-nav-training&#x27;).forEach(b=&gt;b.classList.add(&#x27;is-active&#x27;));document.querySelectorAll(&#x27;.qv-tab&#x27;).forEach(b=&gt;b.classList.toggle(&#x27;is-active&#x27;,b.dataset.tab===&#x27;train&#x27;));});
  const navFor={help:&#x27;.et-nav-settings&#x27;,settings:&#x27;.et-nav-account&#x27;,auth:&#x27;.et-nav-account&#x27;,signup:&#x27;.et-nav-account&#x27;,reset:&#x27;.et-nav-account&#x27;}[kind];sidebar.querySelectorAll(&#x27;nav button&#x27;).forEach(b=&gt;b.classList.remove(&#x27;is-active&#x27;));if(navFor)sidebar.querySelector(navFor)?.classList.add(&#x27;is-active&#x27;);
  pagePanel.classList.add(&#x27;qv-page-host&#x27;);main.scrollTop=0;
  const page=el(&#x27;div&#x27;,&#x27;qv-page&#x27;);pagePanel.append(page);
  if(panelKind===&#x27;auth&#x27;)drawAuth(kind===&#x27;auth&#x27;?&#x27;signin&#x27;:kind);
- else{root.dataset.qvPage=kind;q(&#x27;h2&#x27;).textContent=QV_PAGE_TITLES[kind];page.classList.add(&#x27;qv-page--&#x27;+kind);({home:drawHome,settings:drawSettings,help:drawHelp,shared:drawShared,&#x27;not-found&#x27;:drawNotFound,offline:drawOffline})[kind](page);}
+ else{root.dataset.qvPage=kind;q(&#x27;h2&#x27;).textContent=QV_PAGE_TITLES[kind];page.classList.add(&#x27;qv-page--&#x27;+kind);({home:drawHome,settings:drawSettings,help:drawHelp,shared:drawShared,&#x27;not-found&#x27;:drawNotFound,offline:drawOffline,trainings:drawTrainings})[kind](page);}
  localizeUi(pagePanel);localizeUi(q(&#x27;.et-header&#x27;));
  exportSidebar();requestAnimationFrame(()=&gt;{main.scrollTop=0;});
 }
 function drawHome(page){
  const hero=el(&#x27;section&#x27;,&#x27;qv-page-hero&#x27;);hero.append(el(&#x27;h1&#x27;,&#x27;qv-page-hero-title&#x27;,&#x27;Учите английские слова своими наборами&#x27;),el(&#x27;p&#x27;,&#x27;qv-page-lead&#x27;,&#x27;Добавьте слова или вставьте список — QVocab подскажет перевод и озвучит слова. Тренируйтесь в четырёх режимах.&#x27;));
  const actions=el(&#x27;div&#x27;,&#x27;qv-page-actions&#x27;);actions.append(btn(&#x27;Попробовать без регистрации&#x27;,&#x27;cta&#x27;,qvGoSets),btn(&#x27;Войти&#x27;,&#x27;secondary&#x27;,()=&gt;qvOpenPage(&#x27;auth&#x27;)));hero.append(actions,el(&#x27;p&#x27;,&#x27;qv-page-note&#x27;,&#x27;Без входа набор хранится только в этом браузере.&#x27;));
- const how=card(&#x27;Как это работает&#x27;);const steps=el(&#x27;ol&#x27;,&#x27;qv-page-steps&#x27;);for(const [t,d] of [[&#x27;Добавьте слова&#x27;,&#x27;Вручную, списком или файлом.&#x27;],[&#x27;Тренируйтесь&#x27;,&#x27;Выбирайте режим под настроение.&#x27;],[&#x27;Сохраните набор&#x27;,&#x27;Войдите, чтобы вернуться к нему с любого устройства.&#x27;]]){const li=el(&#x27;li&#x27;,&#x27;qv-page-step&#x27;);li.append(el(&#x27;strong&#x27;,&#x27;qv-page-step-title&#x27;,t),el(&#x27;span&#x27;,&#x27;qv-page-step-text&#x27;,d));steps.append(li);}how.append(steps);
- const modes=card(&#x27;Режимы тренировки&#x27;);const grid=el(&#x27;div&#x27;,&#x27;qv-page-grid&#x27;);for(const [t,d] of [[&#x27;Выбор варианта&#x27;,&#x27;4 варианта ответа&#x27;],[&#x27;Собери пару&#x27;,&#x27;Соедините слово и перевод&#x27;],[&#x27;Аудиоперевод&#x27;,&#x27;Слушайте и отвечайте&#x27;],[&#x27;Карточки&#x27;,&#x27;Вспомните перевод сами&#x27;]]){const tile=el(&#x27;div&#x27;,&#x27;qv-page-tile&#x27;);tile.append(el(&#x27;strong&#x27;,&#x27;qv-page-tile-title&#x27;,t),el(&#x27;span&#x27;,&#x27;qv-page-tile-text&#x27;,d));grid.append(tile);}modes.append(grid);
+ const how=card(&#x27;Как это работает&#x27;);const steps=el(&#x27;ol&#x27;,&#x27;qv-page-steps&#x27;);for(const [t,d] of [[&#x27;Добавьте слова&#x27;,&#x27;Вручную, списком или файлом.&#x27;],[&#x27;Выберите тренировку&#x27;,&#x27;Выбирайте режим под настроение.&#x27;],[&#x27;Тренируйте слова&#x27;,&#x27;Тренируйте и запоминайте быстро.&#x27;]]){const li=el(&#x27;li&#x27;,&#x27;qv-page-step&#x27;);li.append(el(&#x27;strong&#x27;,&#x27;qv-page-step-title&#x27;,t),el(&#x27;span&#x27;,&#x27;qv-page-step-text&#x27;,d));steps.append(li);}how.append(steps);
+ const modes=card(&#x27;Режимы тренировки&#x27;);const grid=el(&#x27;div&#x27;,&#x27;qv-page-grid&#x27;);for(const [t,d] of [[&#x27;Выбор варианта&#x27;,&#x27;4 варианта ответа&#x27;],[&#x27;Собери пару&#x27;,&#x27;Соедините слово и перевод&#x27;],[&#x27;Аудиоперевод&#x27;,&#x27;Слушайте и отвечайте&#x27;],[&#x27;Карточки&#x27;,&#x27;Вспомните перевод сами&#x27;]]){const tile=el(&#x27;div&#x27;,&#x27;qv-page-tile&#x27;);tile.append(qvHomeIcon(t),el(&#x27;strong&#x27;,&#x27;qv-page-tile-title&#x27;,t),el(&#x27;span&#x27;,&#x27;qv-page-tile-text&#x27;,d));grid.append(tile);}modes.append(grid);
  page.append(hero,how,modes);
 }
 function drawAuth(mode){
@@ -21508,9 +21509,69 @@ function drawOffline(page){drawState(page,&#x27;Нет подключения к
 // Входы: «?» в меню — помощь, «Регистрация/Аккаунт» — настройки; при уходе со страницы класс снимается
 sidebar.querySelector(&#x27;.et-nav-settings&#x27;).onclick=()=&gt;qvOpenPage(&#x27;help&#x27;);
 sidebar.querySelector(&#x27;.et-nav-account&#x27;).onclick=()=&gt;qvOpenPage(&#x27;settings&#x27;);
-new MutationObserver(()=&gt;{if(root.dataset.view!==&#x27;train&#x27;){const nav=q(&#x27;.qv-mobile-cards-navigation&#x27;);if(nav)nav.hidden=true;}if(![&#x27;account&#x27;,&#x27;settings&#x27;,&#x27;auth&#x27;,&#x27;home&#x27;,&#x27;help&#x27;,&#x27;shared&#x27;,&#x27;not-found&#x27;,&#x27;offline&#x27;].includes(root.dataset.view)){pagePanel.classList.remove(&#x27;qv-page-host&#x27;);delete root.dataset.qvPage;}}).observe(root,{attributes:true,attributeFilter:[&#x27;data-view&#x27;]});
+new MutationObserver(()=&gt;{if(root.dataset.view!==&#x27;train&#x27;){const nav=q(&#x27;.qv-mobile-cards-navigation&#x27;);if(nav)nav.hidden=true;}if(![&#x27;account&#x27;,&#x27;settings&#x27;,&#x27;auth&#x27;,&#x27;home&#x27;,&#x27;help&#x27;,&#x27;shared&#x27;,&#x27;not-found&#x27;,&#x27;offline&#x27;,&#x27;trainings&#x27;].includes(root.dataset.view)){pagePanel.classList.remove(&#x27;qv-page-host&#x27;);delete root.dataset.qvPage;}}).observe(root,{attributes:true,attributeFilter:[&#x27;data-view&#x27;]});
 window.addEventListener(&#x27;message&#x27;,event=&gt;{if(event.data?.type===&#x27;qv-open-page&#x27;){if(event.data.page===&#x27;sets&#x27;)qvGoSets();else qvOpenPage(event.data.page);}});
 window.addEventListener(&#x27;offline&#x27;,()=&gt;{if(root.dataset.view===&#x27;sets&#x27;||root.dataset.view===&#x27;set-detail&#x27;)qvOpenPage(&#x27;offline&#x27;);});
+// ===== Тренировки (вкладка), предложение войти на финише, набор из расширения — по «Новые страницы (16.10)» =====
+const QV_MODE_ICONS={words:&#x27;&lt;path d=&quot;M2.95 3.49 3.49 2.95 16.83 8.37 16.77 9.16 11.67 10.47 10.47 11.67 9.16 16.77 8.37 16.83Z&quot;/&gt;&#x27;,pairs:&#x27;&lt;path d=&quot;M8.33 10.83a4.17 4.17 0 0 0 6.29.45l2.5-2.5a4.17 4.17 0 0 0-5.89-5.89L9.79 4.32&quot;/&gt;&lt;path d=&quot;M11.67 9.17a4.17 4.17 0 0 0-6.29-.45l-2.5 2.5a4.17 4.17 0 0 0 5.89 5.89l1.43-1.43&quot;/&gt;&#x27;,voice:&#x27;&lt;path d=&quot;M10 15.83v2.5M15.83 8.33V10a5.83 5.83 0 0 1-11.66 0V8.33&quot;/&gt;&lt;rect x=&quot;7.5&quot; y=&quot;1.67&quot; width=&quot;5&quot; height=&quot;10.83&quot; rx=&quot;2.5&quot;/&gt;&#x27;,cards:&#x27;&lt;path d=&quot;M3.33 13.33c-.92 0-1.67-.75-1.67-1.66V3.33c0-.91.75-1.66 1.67-1.66h8.34c.91 0 1.66.75 1.66 1.66&quot;/&gt;&lt;rect x=&quot;6.67&quot; y=&quot;6.67&quot; width=&quot;11.66&quot; height=&quot;11.66&quot; rx=&quot;1.67&quot;/&gt;&#x27;};
+const qvIcon20=p=&gt;&#x27;&lt;svg width=&quot;20&quot; height=&quot;20&quot; viewBox=&quot;0 0 20 20&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&#x27;+p+&#x27;&lt;/svg&gt;&#x27;;
+function qvPluralWords(n){return currentUiLanguage()===&#x27;en&#x27;?n+(n===1?&#x27; word&#x27;:&#x27; words&#x27;):n+&#x27; &#x27;+({one:&#x27;слово&#x27;,few:&#x27;слова&#x27;,many:&#x27;слов&#x27;,other:&#x27;слов&#x27;}[new Intl.PluralRules(&#x27;ru&#x27;).select(n)]);}
+function qvStartMode(id,mode){chooseSet(id);setDetailMode(mode);detailTrain.click();}
+function drawTrainings(page){
+ q(&#x27;h2&#x27;).textContent=&#x27;Тренировки&#x27;;
+ page.append(el(&#x27;p&#x27;,&#x27;qv-page-lead qv-trainings-lead&#x27;,&#x27;Выберите набор и способ тренировки&#x27;));
+ const ids=Object.keys(setLibrary||{}).filter(id=&gt;(setLibrary[id].editedPairs||[]).length);
+ if(!ids.length){const c=el(&#x27;section&#x27;,&#x27;qv-page-state&#x27;);c.append(el(&#x27;h3&#x27;,&#x27;qv-page-state-title&#x27;,&#x27;Пока нет наборов&#x27;),el(&#x27;p&#x27;,&#x27;qv-page-text&#x27;,&#x27;Создайте первый набор и добавьте в него слова.&#x27;));const a=el(&#x27;div&#x27;,&#x27;qv-page-actions qv-page-actions--center&#x27;);a.append(btn(&#x27;Добавить набор&#x27;,&#x27;primary&#x27;,qvGoAddSet));c.append(a);page.append(c);return;}
+ let current=setLibrary[activeSet]&amp;&amp;ids.includes(activeSet)?activeSet:ids[0];
+ const pick=el(&#x27;label&#x27;,&#x27;qv-trainings-set&#x27;);const ic=el(&#x27;span&#x27;,&#x27;qv-trainings-set-icon&#x27;);ic.innerHTML=qvIcon20(&#x27;&lt;path d=&quot;M1.67 10 10 14.17 18.33 10M1.67 13.33 10 17.5l8.33-4.17M10 2.5 1.67 6.67 10 10.83l8.33-4.16L10 2.5Z&quot;/&gt;&#x27;);
+ const txt=el(&#x27;span&#x27;,&#x27;qv-trainings-set-text&#x27;);const cap=el(&#x27;span&#x27;,&#x27;qv-trainings-set-caption&#x27;,&#x27;Набор&#x27;);const val=el(&#x27;strong&#x27;,&#x27;qv-trainings-set-value&#x27;);txt.append(cap,val);
+ const chev=el(&#x27;span&#x27;,&#x27;qv-trainings-set-chevron&#x27;);chev.innerHTML=qvIcon20(&#x27;&lt;path d=&quot;M4.17 7.08 10 12.92l5.83-5.84&quot;/&gt;&#x27;);
+ const sel=el(&#x27;select&#x27;,&#x27;qv-trainings-set-select&#x27;);sel.setAttribute(&#x27;aria-label&#x27;,&#x27;Набор&#x27;);for(const id of ids){const o=el(&#x27;option&#x27;,null,setLibrary[id].setName||&#x27;Set&#x27;);o.value=id;sel.append(o);}sel.value=current;
+ const sync=()=&gt;{const s=setLibrary[current];val.textContent=(s.setName||&#x27;Set&#x27;)+&#x27; · &#x27;+qvPluralWords((s.editedPairs||[]).length);};sel.addEventListener(&#x27;change&#x27;,()=&gt;{current=sel.value;sync();});sync();
+ pick.append(ic,txt,chev,sel);page.append(pick);
+ const grid=el(&#x27;div&#x27;,&#x27;qv-trainings-grid&#x27;);
+ for(const [mode,t,d] of [[&#x27;words&#x27;,&#x27;Выбор варианта&#x27;,&#x27;4 ответа на выбор&#x27;],[&#x27;pairs&#x27;,&#x27;Собери пару&#x27;,&#x27;Соедините слово и перевод&#x27;],[&#x27;voice&#x27;,&#x27;Аудиоперевод&#x27;,&#x27;Слушайте и отвечайте&#x27;],[&#x27;cards&#x27;,&#x27;Карточки&#x27;,&#x27;Вспоминайте перевод сами&#x27;]]){const tile=el(&#x27;button&#x27;,&#x27;qv-trainings-tile&#x27;);tile.type=&#x27;button&#x27;;const i=el(&#x27;span&#x27;,&#x27;qv-trainings-tile-icon&#x27;);i.innerHTML=qvIcon20(QV_MODE_ICONS[mode]);const tx=el(&#x27;span&#x27;,&#x27;qv-trainings-tile-body&#x27;);tx.append(el(&#x27;strong&#x27;,&#x27;qv-trainings-tile-title&#x27;,t),el(&#x27;span&#x27;,&#x27;qv-trainings-tile-text&#x27;,d));tile.append(i,tx);tile.addEventListener(&#x27;click&#x27;,()=&gt;{const n=(setLibrary[current].editedPairs||[]).length;if(mode!==&#x27;pairs&#x27;&amp;&amp;n&lt;4){status(page,&#x27;Добавьте в набор хотя бы 4 слова.&#x27;);return;}qvStartMode(current,mode);});grid.append(tile);}
+ page.append(grid);
+}
+Object.assign(QV_PAGE_TITLES,{trainings:&#x27;Тренировки&#x27;});
+Object.assign(uiTranslations,{&#x27;Выберите набор и способ тренировки&#x27;:&#x27;Choose a set and a way to train&#x27;,&#x27;Набор&#x27;:&#x27;Set&#x27;,&#x27;4 ответа на выбор&#x27;:&#x27;4 answers to choose from&#x27;,&#x27;Вспоминайте перевод сами&#x27;:&#x27;Recall the translation yourself&#x27;,&#x27;Добавьте в набор хотя бы 4 слова.&#x27;:&#x27;Add at least 4 words to the set.&#x27;,&#x27;Войдите, чтобы сохранить прогресс.&#x27;:&#x27;Sign in to save your progress.&#x27;,&#x27;Войти и сохранить&#x27;:&#x27;Sign in and save&#x27;,&#x27;Набор из расширения Chrome&#x27;:&#x27;Set from the Chrome extension&#x27;,&#x27;Тренируйтесь сразу. Чтобы вернуться к набору позже, сохраните его.&#x27;:&#x27;Train right away. To come back to the set later, save it.&#x27;,&#x27;Сохранить в мои наборы&#x27;:&#x27;Save to my sets&#x27;,&#x27;Набор сохранён в «Мои наборы».&#x27;:&#x27;Set saved to My sets.&#x27;});
+// Предложение: результат тренировки — гостю предлагаем войти и сохранить прогресс
+function qvGuestFinishPrompt(){
+ const signedIn=typeof account!==&#x27;undefined&#x27;&amp;&amp;account;
+ for(const host of root.querySelectorAll(&#x27;.et-finish, .et-pairs-finish-actions&#x27;)){
+  const box=host.classList.contains(&#x27;et-finish&#x27;)?host:host.parentElement;if(!box)continue;
+  let p=box.querySelector(&#x27;:scope &gt; .qv-finish-save&#x27;);
+  const visible=!signedIn&amp;&amp;box.getBoundingClientRect().width&gt;0&amp;&amp;!(host.classList.contains(&#x27;et-finish&#x27;)&amp;&amp;host.hidden);
+  if(!visible){p?.remove();box.querySelectorAll(&#x27;.qv-restart-moved&#x27;).forEach(x=&gt;x.classList.remove(&#x27;qv-restart-moved&#x27;));continue;}
+  if(p)continue;p=el(&#x27;div&#x27;,&#x27;qv-finish-save&#x27;);const row=el(&#x27;div&#x27;,&#x27;qv-finish-save-actions&#x27;);
+  const actions=box.querySelector(&#x27;.et-finish-actions, .et-pairs-finish-actions&#x27;);
+  const orig=actions&amp;&amp;[...actions.querySelectorAll(&#x27;button&#x27;)].find(x=&gt;/Начать заново|Start over/.test(x.textContent));
+  row.append(btn(&#x27;Войти и сохранить&#x27;,&#x27;cta&#x27;,()=&gt;qvOpenPage(&#x27;auth&#x27;)));
+  if(orig){orig.classList.add(&#x27;qv-restart-moved&#x27;);row.append(btn(&#x27;Начать заново&#x27;,&#x27;secondary&#x27;,()=&gt;orig.click()));}
+  p.append(el(&#x27;p&#x27;,&#x27;qv-finish-save-text&#x27;,&#x27;Войдите, чтобы сохранить прогресс.&#x27;),row);
+  actions?actions.before(p):box.append(p);localizeUi(p);
+ }
+}
+new MutationObserver(()=&gt;requestAnimationFrame(qvGuestFinishPrompt)).observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:[&#x27;hidden&#x27;,&#x27;data-view&#x27;]});
+// Предложение: набор из расширения — плашка над тренировкой, пока набор не сохранён
+let qvExtensionSet=null;
+function qvSyncExtensionBanner(){
+ let b=root.querySelector(&#x27;.qv-ext-banner&#x27;);const show=qvExtensionSet&amp;&amp;root.dataset.view===&#x27;train&#x27;&amp;&amp;activeSet===qvExtensionSet;
+ if(!show){b?.remove();return;}
+ const n=(setLibrary[qvExtensionSet]?.editedPairs||[]).length;
+ if(!b){b=el(&#x27;div&#x27;,&#x27;qv-ext-banner&#x27;);b.setAttribute(&#x27;role&#x27;,&#x27;status&#x27;);const ic=el(&#x27;span&#x27;,&#x27;qv-ext-banner-icon&#x27;);ic.innerHTML=qvIcon20(&#x27;&lt;circle cx=&quot;10&quot; cy=&quot;10&quot; r=&quot;8.33&quot;/&gt;&lt;circle cx=&quot;10&quot; cy=&quot;10&quot; r=&quot;3.33&quot;/&gt;&lt;path d=&quot;M10 6.67h7.5M7.11 11.67 3.4 5.24M12.89 11.67l-3.72 6.43&quot;/&gt;&#x27;);const t=el(&#x27;div&#x27;,&#x27;qv-ext-banner-text&#x27;);t.append(el(&#x27;strong&#x27;,&#x27;qv-ext-banner-title&#x27;,&#x27;&#x27;),el(&#x27;span&#x27;,&#x27;qv-ext-banner-note&#x27;,&#x27;Тренируйтесь сразу. Чтобы вернуться к набору позже, сохраните его.&#x27;));b.append(ic,t,btn(&#x27;Сохранить в мои наборы&#x27;,&#x27;primary&#x27;,()=&gt;{qvExtensionSet=null;b.remove();const s=el(&#x27;p&#x27;,&#x27;qv-page-status qv-ext-saved&#x27;,&#x27;Набор сохранён в «Мои наборы».&#x27;);figmaToolbar.before(s);localizeUi(s);setTimeout(()=&gt;s.remove(),2600);}));figmaToolbar.before(b);}
+ b.querySelector(&#x27;.qv-ext-banner-title&#x27;).textContent=(currentUiLanguage()===&#x27;en&#x27;?&#x27;Set from the Chrome extension&#x27;:&#x27;Набор из расширения Chrome&#x27;)+&#x27; · &#x27;+qvPluralWords(n);localizeUi(b);
+}
+function qvOpenFromExtension(){const ids=Object.keys(setLibrary||{});const id=ids.find(i=&gt;(setLibrary[i].editedPairs||[]).length&gt;=4)||ids[0];if(!id){qvGoSets();return;}qvExtensionSet=id;qvStartMode(id,&#x27;words&#x27;);requestAnimationFrame(qvSyncExtensionBanner);}
+new MutationObserver(()=&gt;qvSyncExtensionBanner()).observe(root,{attributes:true,attributeFilter:[&#x27;data-view&#x27;]});
+window.qvOpenFromExtension=qvOpenFromExtension;
+
+// Иконки режимов на главной для гостя и иконка ▶ у кнопок «Тренировать»
+function qvHomeIcon(t){const k={&#x27;Выбор варианта&#x27;:&#x27;words&#x27;,&#x27;Собери пару&#x27;:&#x27;pairs&#x27;,&#x27;Аудиоперевод&#x27;:&#x27;voice&#x27;,&#x27;Карточки&#x27;:&#x27;cards&#x27;}[t];const s=el(&#x27;span&#x27;,&#x27;qv-page-tile-icon&#x27;);if(k)s.innerHTML=qvIcon20(QV_MODE_ICONS[k]);return s;}
+const QV_PLAY=&#x27;&lt;svg width=&quot;16&quot; height=&quot;16&quot; viewBox=&quot;0 0 20 20&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5.83 3.33 15.83 10l-10 6.67Z&quot;/&gt;&lt;/svg&gt;&#x27;;
+function qvPlayIcons(){for(const x of root.querySelectorAll(&#x27;.qv-page button.qv-btn&#x27;)){if(x.dataset.qvPlay)continue;if(/^(Тренировать|Train)$/.test(x.textContent.trim())){x.dataset.qvPlay=&#x27;1&#x27;;x.insertAdjacentHTML(&#x27;afterbegin&#x27;,QV_PLAY);x.classList.add(&#x27;qv-btn--icon&#x27;);}}}
+new MutationObserver(()=&gt;qvPlayIcons()).observe(root,{subtree:true,childList:true});
+
 window.qvOpenPage=qvOpenPage;
 }
 
@@ -21574,6 +21635,8 @@ new MutationObserver(()=&gt;{qvSyncBar();qvSetIcons();}).observe(root,{attribute
 new MutationObserver(()=&gt;qvSyncMore()).observe(document.documentElement,{attributes:true,attributeFilter:[&#x27;data-theme&#x27;]});
 window.addEventListener(&#x27;resize&#x27;,()=&gt;{qvSyncBar();qvSetIcons();});
 qvSyncBar();qvSetIcons();localizeUi(sidebar);exportSidebar();
+// Вкладка «Тренировки» открывает отдельную страницу выбора набора и режима
+document.addEventListener(&#x27;click&#x27;,e=&gt;{const t=e.target.closest(&#x27;.et-nav-training, .qv-tab--train&#x27;);if(!t)return;e.stopImmediatePropagation();e.preventDefault();qvCloseMore();window.qvOpenPage(&#x27;trainings&#x27;);},true);
 }
 
 })();
@@ -22168,7 +22231,43 @@ qvSyncBar();qvSetIcons();localizeUi(sidebar);exportSidebar();
     ?.addEventListener(&quot;load&quot;, initialize, { once: true });
  })();&lt;/script&gt;
 
-&lt;script&gt;(()=&gt;{const content=document.querySelector(&#x27;#english-trainer&#x27;);if(!content)return;let pending=false;const measure=()=&gt;{if(pending)return;pending=true;requestAnimationFrame(()=&gt;{pending=false;const height=Math.ceil(content.getBoundingClientRect().bottom+window.scrollY+40);parent.postMessage({type:&#x27;trainer-content-height&#x27;,height},&#x27;*&#x27;);});};new ResizeObserver(measure).observe(content);new MutationObserver(measure).observe(content,{subtree:true,childList:true,attributes:true});window.addEventListener(&#x27;resize&#x27;,measure);measure();})();&lt;/script&gt;&lt;/body&gt;
+&lt;script&gt;(()=&gt;{const content=document.querySelector(&#x27;#english-trainer&#x27;);if(!content)return;let pending=false;const measure=()=&gt;{if(pending)return;pending=true;requestAnimationFrame(()=&gt;{pending=false;const height=Math.ceil(content.getBoundingClientRect().bottom+window.scrollY+40);parent.postMessage({type:&#x27;trainer-content-height&#x27;,height},&#x27;*&#x27;);});};new ResizeObserver(measure).observe(content);new MutationObserver(measure).observe(content,{subtree:true,childList:true,attributes:true});window.addEventListener(&#x27;resize&#x27;,measure);measure();})();&lt;/script&gt;&lt;style id=&quot;qv-patch-1610&quot;&gt;#english-trainer .qv-trainings-lead{margin:-16px 0 20px;color:var(--ds-color-text-muted,#68737B);font-size:14px}
+#english-trainer .qv-trainings-set{position:relative;display:flex;align-items:center;gap:12px;max-width:420px;padding:8px 14px 8px 8px;border:1px solid var(--ds-color-border,#E3E6F0);border-radius:8px;background:var(--ds-color-surface,#fff);cursor:pointer}
+#english-trainer .qv-trainings-set:focus-within{border-color:var(--ds-color-accent,#5134C3)}
+#english-trainer .qv-trainings-set-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:8px;background:var(--ds-color-accent-soft,#E9E4FA);color:var(--ds-color-accent,#5134C3)}
+#english-trainer .qv-trainings-set-text{display:flex;flex-direction:column;flex:1;min-width:0}
+#english-trainer .qv-trainings-set-caption{font-size:12px;color:var(--ds-color-text-muted,#68737B)}
+#english-trainer .qv-trainings-set-value{font-size:16px;font-weight:600;color:var(--ds-color-text,#242C33);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#english-trainer .qv-trainings-set-chevron{color:var(--ds-color-text-muted,#68737B);display:flex}
+#english-trainer .qv-trainings-set-select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+#english-trainer .qv-trainings-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:24px}
+#english-trainer .qv-trainings-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:24px;min-height:200px;padding:20px;border:1px solid var(--ds-color-border,#E3E6F0);border-radius:12px;background:var(--ds-color-surface-subtle,#F8F7FD);text-align:left;font:inherit;color:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+#english-trainer .qv-trainings-tile:hover{border-color:var(--ds-color-accent,#5134C3)}
+#english-trainer .qv-trainings-tile:focus-visible{outline:2px solid var(--ds-color-accent,#5134C3);outline-offset:2px}
+#english-trainer .qv-trainings-tile-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:8px;background:var(--ds-color-surface,#fff);color:var(--ds-color-accent,#5134C3)}
+#english-trainer .qv-trainings-tile-body{display:flex;flex-direction:column;gap:4px}
+#english-trainer .qv-trainings-tile-title{font-size:18px;font-weight:600;color:var(--ds-color-text,#242C33)}
+#english-trainer .qv-trainings-tile-text{font-size:13px;color:var(--ds-color-text-muted,#68737B)}
+@media (max-width:767px){#english-trainer .qv-trainings-set{max-width:none}#english-trainer .qv-trainings-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#english-trainer .qv-trainings-tile{min-height:150px;padding:16px}}
+#english-trainer .qv-finish-save{display:flex;flex-direction:column;align-items:center;gap:16px;margin:20px 0 8px}
+#english-trainer .qv-finish-save-text{margin:0;font-weight:600;color:var(--ds-color-text,#242C33)}
+#english-trainer .qv-ext-banner{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:12px 12px 12px 16px;border-radius:8px;background:var(--ds-color-accent-soft,#E9E4FA);color:var(--ds-color-text,#242C33)}
+#english-trainer .qv-ext-banner-icon{display:flex;color:var(--ds-color-text-muted,#68737B)}
+#english-trainer .qv-ext-banner-text{display:flex;flex-direction:column;flex:1;min-width:0}
+#english-trainer .qv-ext-banner-title{font-size:14px;font-weight:600}
+#english-trainer .qv-ext-banner-note{font-size:12px;color:var(--ds-color-text-muted,#68737B)}
+@media (max-width:767px){#english-trainer .qv-ext-banner{flex-wrap:wrap}#english-trainer .qv-ext-banner .qv-btn{width:100%}}
+#english-trainer .qv-trainings-tile-text{min-height:2.6em}
+#english-trainer .qv-ext-banner .qv-btn{background:var(--ds-color-accent,#5134C3);border-color:var(--ds-color-accent,#5134C3);color:#fff;white-space:nowrap}
+#english-trainer .qv-trainings-tile-text{line-height:1.4;min-height:2.8em}
+html body #english-trainer#english-trainer .qv-ext-banner .qv-btn{background:var(--ds-color-accent,#5134C3) !important;border-color:var(--ds-color-accent,#5134C3) !important;color:#fff !important;box-shadow:none !important}
+@media (max-width:767px){#english-trainer .qv-ext-banner{flex-wrap:nowrap;padding:10px 10px 10px 12px;gap:10px}#english-trainer .qv-ext-banner-note,#english-trainer .qv-ext-banner-icon{display:none}html body #english-trainer#english-trainer .qv-ext-banner .qv-btn{width:auto;padding:0 12px;min-height:36px;font-size:13px}#english-trainer .qv-ext-banner-title{font-size:13px}}
+
+html body #english-trainer .qv-finish-save-actions{display:flex;gap:var(--ds-space-3);justify-content:center;flex-wrap:wrap}
+html body #english-trainer .qv-restart-moved{display:none !important}
+html body #english-trainer .qv-page-tile-icon{display:flex;color:var(--ds-color-accent-text);margin-bottom:var(--ds-space-2)}
+html body #english-trainer .qv-btn.qv-btn--icon{display:inline-flex;align-items:center;gap:var(--ds-space-1-5)}
+&lt;/style&gt;&lt;/body&gt;
 &lt;/html&gt;
 "></iframe>
 <script>(() => {
